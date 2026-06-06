@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Player</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://kit.fontawesome.com/c8905f0f6e.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div class="container">
+        <div class="music-player">
+            <nav>
+                <div class="circle">
+                    <i class="fa-solid fa-angle-left"></i>
+                </div>
+                <div class="circle">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </div>
+            </nav>
+            <img src="media/music.png" class="song-img" />
+            <h1>Despacito</h1>
+            <p>Luis Fonsi Ft. Purerto Rican</p>
+            <audio id="song">
+                <source src="media/Despacito.mp3" type="audio/mp3">
+            </audio>
+            <input type="range" value="0" id="progress">
+
+            <div class="time-container">
+                <span id="currentTime">0:00</span>
+                <span id="duration">0:00</span>
+            </div>
+            <div class="controls">
+                <div><i class="fa-solid fa-backward"></i></div>
+                <div onclick="playPause()" id="playBtn">
+                    <i class="fa-solid fa-play"></i>
+                </div>
+                <div><i class="fa-solid fa-forward"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <script defer>
+        let progress = document.getElementById("progress");
+        let song = document.getElementById("song");
+        let playBtn = document.getElementById("playBtn");
+
+        let currentTimeDisplay = document.getElementById("currentTime");
+        let durationDisplay = document.getElementById("duration");
+
+        function formatTime(seconds) {
+            let mins = Math.floor(seconds / 60);
+            let secs = Math.floor(seconds % 60);
+
+            if (secs < 10) {
+                secs = "0" + secs;
+            }
+
+            return `${mins}:${secs}`;
+        }
+
+        song.onloadedmetadata = function () {
+            progress.max = song.duration;
+            progress.value = song.currentTime
+            durationDisplay.textContent = formatTime(song.duration);
+        }
+
+        function playPause() {
+            if (song.paused) {
+                song.play();
+                playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+            } else {
+                song.pause();
+                playBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+            }
+        }
+
+        if (song.played) {
+            setInterval(() => {
+                progress.value = song.currentTime;
+            }, 500)
+        }
+
+        progress.onchange = function () {
+            song.play();
+            song.currentTime = progress.value;
+
+            playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+        }
+
+        song.ontimeupdate = function () {
+            progress.value = song.currentTime;
+            currentTimeDisplay.textContent =
+                formatTime(song.currentTime);
+        };
+
+        progress.oninput = function () {
+            song.currentTime = progress.value;
+        };
+
+        song.onended = function () {
+            playBtn.innerHTML =
+                '<i class="fa-solid fa-play"></i>';
+
+            progress.value = 0;
+            currentTimeDisplay.textContent = "0:00";
+        };
+
+    </script>
+</body>
+
+</html>
